@@ -97,3 +97,7 @@ FixProve-vFault-Legal-Diligence.pdf
 PILOT-PIPELINE-*.md
 TEGAN-SPINNER-PREP-*.md
 LOI-TEMPLATE-EN-DA.md
+
+# Internal working files: kept locally, never published (2026-12-17)
+_internal/
+AGENTS.md
