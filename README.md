@@ -12,6 +12,8 @@ your real installed dependencies, in CI, with zero LLM tokens. Conservative
 by design: when it can't resolve a reference with certainty, it skips rather
 than guesses — so it doesn't cry wolf.
 
+Website: [fixprove.dev](https://fixprove.dev)
+
 > The CLI and engine (`/cli`, `/engine`) are MIT-licensed; the GitHub App and
 > web app (`/app`, `/web`) are proprietary — see [NOTICE.md](./NOTICE.md) for
 > the full per-package breakdown.
