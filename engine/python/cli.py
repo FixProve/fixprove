@@ -35,7 +35,7 @@ import time
 from importlib.metadata import version as _pkg_version, PackageNotFoundError as _PkgNotFoundError
 from pathlib import Path
 
-from knowledge_base import build_knowledge_base
+from knowledge_base import build_knowledge_base, parse_requirements
 from resolver import check_paths
 from ts_knowledge_base import build_knowledge_base as ts_build_knowledge_base
 from ts_resolver import check_paths as ts_check_paths
@@ -196,6 +196,10 @@ def main(argv=None) -> int:
     build_elapsed = 0.0
     check_elapsed = 0.0
     findings = []
+    # Requirement lines without an exact ==version. They are not checked, so
+    # the report must say so instead of looking like a clean pass.
+    # test: test_cli_unpinned.py
+    unchecked_lines = []
     skipped = False  # set when an ecosystem is skipped for a missing manifest (D9)
 
     # KS-TRACE: S1.4-CLI-TIMING-DEFECT | fix (found during final delivery
@@ -249,6 +253,11 @@ def main(argv=None) -> int:
         build_elapsed += time.monotonic() - build_start
         check_start = time.monotonic()
         findings.extend(check_paths(py_files, py_kb))
+        unchecked_lines = [
+            e["raw_line"].strip()
+            for e in parse_requirements(req_path.read_text(encoding="utf-8-sig"))
+            if not e["line_ok"]
+        ]
         check_elapsed += time.monotonic() - check_start
 
     if ts_files:
@@ -301,6 +310,7 @@ def main(argv=None) -> int:
         "findings": findings,
         "kb_build_seconds": round(build_elapsed, 3),
         "check_seconds": round(check_elapsed, 3),
+        "unchecked_requirements": unchecked_lines,
     }
 
     if args.json:
@@ -311,8 +321,16 @@ def main(argv=None) -> int:
             print(f'{f["file"]}:{f["line"]}: {f["reason"]}: {f["expression"]}')
         if findings:
             print(f"\n{len(findings)} unresolved symbol(s) found.")
-        else:
+        elif report["files_checked"]:
             print("No unresolved symbols found.")
+
+    if unchecked_lines:
+        print(
+            f"warning: {len(unchecked_lines)} requirement line(s) without an exact "
+            f"version were NOT checked: {', '.join(unchecked_lines)}. "
+            f"Pin them as name==version (for example with pip freeze) to check them.",
+            file=sys.stderr,
+        )
 
     # KS-TRACE: D9 + EMPTY-TARGET | decision: Yehor, D9 2026-09-28 (exit 2
     # only when zero files were checked after ecosystem skips; a mixed

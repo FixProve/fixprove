@@ -1,4 +1,4 @@
-# FixProve — install card (v0.1.17)
+# FixProve — install card (v0.1.18)
 
 **Requires Python 3.10 or newer.** The engine is Python; the npm package is
 only a thin wrapper around it.
@@ -44,7 +44,7 @@ output.
 ## Check your install
 
 ```bash
-fixprove --version     # → 0.1.17
+fixprove --version     # → 0.1.18
 ```
 
 No network calls, no telemetry: your code is analysed on your own machine or
