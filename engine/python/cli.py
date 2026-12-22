@@ -321,7 +321,7 @@ def main(argv=None) -> int:
             print(f'{f["file"]}:{f["line"]}: {f["reason"]}: {f["expression"]}')
         if findings:
             print(f"\n{len(findings)} unresolved symbol(s) found.")
-        else:
+        elif report["files_checked"]:
             print("No unresolved symbols found.")
 
     if unchecked_lines:

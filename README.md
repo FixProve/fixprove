@@ -18,6 +18,30 @@ Website: [fixprove.dev](https://fixprove.dev)
 > web app (`/app`, `/web`) are proprietary — see [NOTICE.md](./NOTICE.md) for
 > the full per-package breakdown.
 
+## Example
+
+```python
+import pandas as pd
+from fastapi_helpers import cache
+
+df = pd.read_exel("data.xlsx")
+```
+
+```
+$ fixprove check .
+app.py:2: dependency-not-installed: fastapi_helpers.cache
+app.py:4: unresolved-symbol: pd.read_exel
+
+2 unresolved symbol(s) found.
+```
+
+Both packages are pinned in `requirements.txt` as `name==version`. FixProve
+checks exact versions only. It names every requirement line it could not check,
+so an unpinned package is never reported as clean.
+
+The exit code is 1 when something is found, so the check can block a pull
+request.
+
 ## Install
 
 Requires Python 3.10+ (the engine is Python; the npm package is a wrapper around it).
