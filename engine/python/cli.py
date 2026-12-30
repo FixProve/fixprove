@@ -36,7 +36,7 @@ from importlib.metadata import version as _pkg_version, PackageNotFoundError as 
 from pathlib import Path
 
 from knowledge_base import build_knowledge_base, parse_requirements
-from resolver import check_paths
+from resolver import check_paths, unchecked_imports
 from ts_knowledge_base import build_knowledge_base as ts_build_knowledge_base
 from ts_resolver import check_paths as ts_check_paths
 from finding import sort_findings
@@ -200,6 +200,7 @@ def main(argv=None) -> int:
     # the report must say so instead of looking like a clean pass.
     # test: test_cli_unpinned.py
     unchecked_lines = []
+    not_seen = {"undeclared": [], "version_mismatch": []}
     skipped = False  # set when an ecosystem is skipped for a missing manifest (D9)
 
     # KS-TRACE: S1.4-CLI-TIMING-DEFECT | fix (found during final delivery
@@ -253,6 +254,7 @@ def main(argv=None) -> int:
         build_elapsed += time.monotonic() - build_start
         check_start = time.monotonic()
         findings.extend(check_paths(py_files, py_kb))
+        not_seen = unchecked_imports(py_files, py_kb, target_dir)
         unchecked_lines = [
             e["raw_line"].strip()
             for e in parse_requirements(req_path.read_text(encoding="utf-8-sig"))
@@ -311,6 +313,7 @@ def main(argv=None) -> int:
         "kb_build_seconds": round(build_elapsed, 3),
         "check_seconds": round(check_elapsed, 3),
         "unchecked_requirements": unchecked_lines,
+        "undeclared_imports": not_seen["undeclared"],
     }
 
     if args.json:
@@ -329,6 +332,22 @@ def main(argv=None) -> int:
             f"warning: {len(unchecked_lines)} requirement line(s) without an exact "
             f"version were NOT checked: {', '.join(unchecked_lines)}. "
             f"Pin them as name==version (for example with pip freeze) to check them.",
+            file=sys.stderr,
+        )
+
+    if not_seen["undeclared"]:
+        print(
+            f"warning: {len(not_seen['undeclared'])} imported package(s) match no "
+            f"line in requirements.txt and were NOT checked: "
+            f"{', '.join(not_seen['undeclared'])}.",
+            file=sys.stderr,
+        )
+    if not_seen["version_mismatch"]:
+        print(
+            f"warning: the installed version differs from requirements.txt, so the "
+            f"names used from these were NOT checked: "
+            f"{', '.join(not_seen['version_mismatch'])}. "
+            f"Install the pinned version and run again.",
             file=sys.stderr,
         )
 
