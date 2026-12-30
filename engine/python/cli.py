@@ -36,7 +36,7 @@ from importlib.metadata import version as _pkg_version, PackageNotFoundError as 
 from pathlib import Path
 
 from knowledge_base import build_knowledge_base, parse_requirements
-from resolver import check_paths, unchecked_imports
+from resolver import build_import_name_bridge, check_paths, unchecked_imports
 from ts_knowledge_base import build_knowledge_base as ts_build_knowledge_base
 from ts_resolver import check_paths as ts_check_paths
 from finding import sort_findings
@@ -253,8 +253,10 @@ def main(argv=None) -> int:
         py_kb = build_knowledge_base(req_path, cache_dir=cache_dir, timeout_seconds=args.timeout)
         build_elapsed += time.monotonic() - build_start
         check_start = time.monotonic()
-        findings.extend(check_paths(py_files, py_kb))
-        not_seen = unchecked_imports(py_files, py_kb, target_dir)
+        # Reads every installed package, so do it once and share it.
+        bridge = build_import_name_bridge(py_kb)
+        findings.extend(check_paths(py_files, py_kb, bridge=bridge))
+        not_seen = unchecked_imports(py_files, py_kb, target_dir, bridge=bridge)
         unchecked_lines = [
             e["raw_line"].strip()
             for e in parse_requirements(req_path.read_text(encoding="utf-8-sig"))

@@ -219,20 +219,21 @@ def check_file(py_path, kb: dict, bridge: Optional[dict] = None) -> list:
     return check_source(source, kb, filename=str(py_path), bridge=bridge)
 
 
-def check_paths(paths: list, kb: dict) -> list:
+def check_paths(paths: list, kb: dict, bridge: Optional[dict] = None) -> list:
     """Check multiple files against one KB. Builds the bridge map once.
 
     KS-TRACE: S1.3-MULTI-FILE | requirement: deterministic ordering across
     files regardless of input order | test: test_check_paths_sorted_deterministic
     """
-    bridge = build_import_name_bridge(kb)
+    if bridge is None:
+        bridge = build_import_name_bridge(kb)
     findings = []
     for path in paths:
         findings.extend(check_file(path, kb, bridge=bridge))
     return sort_findings(findings)
 
 
-def unchecked_imports(paths: list, kb: dict, root) -> dict:
+def unchecked_imports(paths: list, kb: dict, root, bridge: Optional[dict] = None) -> dict:
     """Name the imports this run had no opinion about. Never a finding.
 
     KS-TRACE: UNCHECKED-IMPORTS | requirement: a clean result must not hide
@@ -244,7 +245,8 @@ def unchecked_imports(paths: list, kb: dict, root) -> dict:
                          names used from it were not checked
     | test: test_cli_unchecked_imports.py
     """
-    bridge = build_import_name_bridge(kb)
+    if bridge is None:
+        bridge = build_import_name_bridge(kb)
     root = Path(root)
     own = {p.stem for p in map(Path, paths)}
     for path in map(Path, paths):
