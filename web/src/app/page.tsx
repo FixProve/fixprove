@@ -65,9 +65,8 @@ export default function Home() {
       <div className="eyebrow">FixProve</div>
       <h1>Prove your code. Don&apos;t hope it.</h1>
       <p className="subhead">
-        FixProve checks every import, every call, every attribute your AI
-        wrote — against what&apos;s actually installed. Deterministically. No
-        model in the loop.
+        FixProve looks up the packages and functions in your AI-written code
+        and reports the ones that don&apos;t exist. No model in the loop.
       </p>
 
       <div className="example install">
@@ -106,14 +105,13 @@ export default function Home() {
             read_exel
           </div>
           <div className="fail">
-            + from fastapi_helpers import cache{"  "}# not installed
+            + from fastapi_helpers import cache{"  "}# listed in requirements.txt, but does not exist
           </div>
         </div>
         <p>
-          FixProve catches this class of bug deterministically — no
-          probabilistic model, no false-positive guesswork — by resolving
-          every reference in a diff against your actual installed
-          dependencies.
+          FixProve looks for this class of bug without a probabilistic model.
+          It reads the files you point it at and checks them against your
+          installed dependencies.
         </p>
       </section>
 
