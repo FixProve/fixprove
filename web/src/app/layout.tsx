@@ -10,7 +10,7 @@ import "./globals.css";
 
 const title = "FixProve — prove your AI-generated code before it merges";
 const description =
-  "FixProve deterministically verifies that every import, symbol, method, and API call in AI-generated code resolves against your real installed dependencies. Zero LLM tokens.";
+  "FixProve looks up the packages and functions in AI-written code and reports the ones that don't exist. Zero LLM tokens.";
 
 export const metadata = {
   metadataBase: new URL("https://fixprove.dev"),
